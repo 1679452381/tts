@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTS API 验证页</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.88);
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --border: #334155;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #020617, #1e293b);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+    .desc {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      margin-bottom: 16px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    button {
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .status {
+      margin-top: 18px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      display: none;
+      line-height: 1.5;
+    }
+    .status.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #d1fae5;
+    }
+    .status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fee2e2;
+    }
+    audio {
+      width: 100%;
+      margin-top: 16px;
+    }
+    .hint {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    code {
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    a.download {
+      display: none;
+      margin-top: 12px;
+      color: #fff;
+      text-decoration: none;
+      background: #0f766e;
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>文本转语音 API 验证页</h1>
+      <p class="desc">这是一个独立 HTML 页面，不依赖 wrangler。填写 API 基础地址后，可直接验证 <code>/v1/audio/voices</code> 和 <code>/v1/audio/speech</code>。</p>
+
+      <div class="grid">
+        <div>
+          <label for="baseUrl">API 基础地址</label>
+          <input id="baseUrl" type="text" placeholder="例如：https://your-domain.com" />
+        </div>
+        <div>
+          <label for="voice">音色</label>
+          <select id="voice"></select>
+        </div>
+        <div>
+          <label for="speed">语速</label>
+          <input id="speed" type="number" min="0.5" max="2" step="0.1" value="1.0" />
+        </div>
+        <div>
+          <label for="pitch">音调</label>
+          <input id="pitch" type="number" min="-50" max="50" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="style">风格</label>
+          <select id="style">
+            <option value="general">general</option>
+            <option value="assistant">assistant</option>
+            <option value="chat">chat</option>
+            <option value="customerservice">customerservice</option>
+            <option value="newscast">newscast</option>
+            <option value="affectionate">affectionate</option>
+            <option value="calm">calm</option>
+            <option value="cheerful">cheerful</option>
+            <option value="gentle">gentle</option>
+            <option value="lyrical">lyrical</option>
+            <option value="serious">serious</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="text">文本内容</label>
+      <textarea id="text">你好，这是一段用于验证文本转语音 API 的测试内容。</textarea>
+
+      <div class="actions">
+        <button id="loadVoicesBtn" class="secondary" type="button">加载音色</button>
+        <button id="generateBtn" class="primary" type="button">生成语音</button>
+      </div>
+
+      <div id="status" class="status"></div>
+      <audio id="audioPlayer" controls style="display:none"></audio>
+      <a id="downloadLink" class="download" download="speech.mp3">下载音频</a>
+
+      <div class="hint">
+        使用方式：
+        <br />1. 直接浏览器打开本文件
+        <br />2. 填入你的服务地址
+        <br />3. 点击“加载音色”后再点“生成语音”
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const baseUrlInput = document.getElementById('baseUrl');
+    const voiceSelect = document.getElementById('voice');
+    const speedInput = document.getElementById('speed');
+    const pitchInput = document.getElementById('pitch');
+    const styleSelect = document.getElementById('style');
+    const textInput = document.getElementById('text');
+    const loadVoicesBtn = document.getElementById('loadVoicesBtn');
+    const generateBtn = document.getElementById('generateBtn');
+    const statusEl = document.getElementById('status');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const downloadLink = document.getElementById('downloadLink');
+
+    function normalizeBaseUrl(value) {
+      return value.trim().replace(/\/$/, '');
+    }
+
+    function setStatus(type, message) {
+      statusEl.className = 'status ' + type;
+      statusEl.textContent = message;
+    }
+
+    function getBaseUrl() {
+      const value = normalizeBaseUrl(baseUrlInput.value);
+      if (!value) {
+        throw new Error('请先填写 API 基础地址');
+      }
+      return value;
+    }
+
+    async function loadVoices() {
+      try {
+        const baseUrl = getBaseUrl();
+        setStatus('success', '正在加载音色列表...');
+        const response = await fetch(baseUrl + '/v1/audio/voices');
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error?.message || '加载音色列表失败');
+        }
+
+        voiceSelect.innerHTML = '';
+        for (const voice of result.data || []) {
+          const option = document.createElement('option');
+          option.value = voice.value;
+          option.textContent = `${voice.name} (${voice.gender === 'female' ? '女声' : '男声'}·${voice.description})`;
+          voiceSelect.appendChild(option);
+        }
+
+        setStatus('success', `音色加载成功，共 ${result.total} 个`);
+      } catch (error) {
+        setStatus('error', error.message || '加载音色失败');
+      }
+    }
+
+    async function generateSpeech() {
+      try {
+        const baseUrl = getBaseUrl();
+        const input = textInput.value.trim();
+        if (!input) {
+          throw new Error('请输入要转换的文本');
+        }
+
+        generateBtn.disabled = true;
+        audioPlayer.style.display = 'none';
+        downloadLink.style.display = 'none';
+        setStatus('success', '正在生成语音，请稍候...');
+
+        const response = await fetch(baseUrl + '/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            input,
+            voice: voiceSelect.value,
+            speed: speedInput.value,
+            pitch: pitchInput.value,
+            style: styleSelect.value
+          })
+        });
+
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result?.error?.message || '生成语音失败');
+        }
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        audioPlayer.src = audioUrl;
+        audioPlayer.style.display = 'block';
+        downloadLink.href = audioUrl;
+        downloadLink.style.display = 'inline-block';
+
+        try {
+          await audioPlayer.play();
+          setStatus('success', `生成成功，已自动播放，音频大小 ${(audioBlob.size / 1024).toFixed(2)} KB`);
+        } catch (playError) {
+          setStatus('success', `生成成功，但浏览器阻止了自动播放，请手动点击播放。音频大小 ${(audioBlob.size / 1024).toFixed(2)} KB`);
+        }
+      } catch (error) {
+        setStatus('error', error.message || '生成语音失败');
+      } finally {
+        generateBtn.disabled = false;
+      }
+    }
+
+    baseUrlInput.value = window.location.origin.startsWith('http') ? window.location.origin : '';
+    loadVoicesBtn.addEventListener('click', loadVoices);
+    generateBtn.addEventListener('click', generateSpeech);
+  </script>
+</body>
+</html>
